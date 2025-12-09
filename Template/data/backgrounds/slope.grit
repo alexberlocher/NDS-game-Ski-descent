@@ -1,0 +1,6 @@
+# Snow slope background configuration (Main Engine BG1)
+# 256x256 or 256x512 tiled background
+
+-gB8          # 8-bit (256 color) graphics
+-mR8          # Regular 8-bit tilemap
+-MRtf         # Tile reduction: flip + reduce

@@ -1,0 +1,6 @@
+# HUD background configuration (Main Engine BG0)
+# For score and game info display
+
+-gB8          # 8-bit (256 color) graphics
+-mR8          # Regular 8-bit tilemap
+-MRtf         # Tile reduction: flip + reduce

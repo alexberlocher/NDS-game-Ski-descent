@@ -1,0 +1,6 @@
+# Skier sprite configuration
+# 32x32 sprite, 256 colors
+
+-gB8          # 8-bit (256 color) graphics
+-Mh           # Horizontal metatile (for animation frames)
+-m!           # No map (sprite mode)

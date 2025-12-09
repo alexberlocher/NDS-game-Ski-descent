@@ -1,0 +1,24 @@
+# Build outputs
+build/
+*.nds
+*.elf
+*.arm9
+*.arm7
+
+# Object files
+*.o
+*.d
+
+# Eclipse/CDT files (removed)
+.cdtproject
+.cproject
+.project
+.settings/
+
+# macOS
+.DS_Store
+
+# Editor backups
+*~
+*.swp
+*.bak

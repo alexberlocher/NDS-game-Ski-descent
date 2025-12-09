@@ -1,0 +1,6 @@
+# Menu background configuration (Sub Engine BG0)
+# For bottom screen menu/dashboard UI
+
+-gB8          # 8-bit (256 color) graphics
+-mR8          # Regular 8-bit tilemap
+-MRtf         # Tile reduction: flip + reduce

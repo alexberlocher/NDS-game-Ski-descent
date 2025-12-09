@@ -1,0 +1,5 @@
+# Tree obstacle sprite configuration
+# 16x32 or 32x32 sprite, 256 colors
+
+-gB8          # 8-bit (256 color) graphics
+-m!           # No map (sprite mode)

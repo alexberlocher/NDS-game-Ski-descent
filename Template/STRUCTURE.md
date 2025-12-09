@@ -60,6 +60,9 @@ git commit -m "feat: descriptive message"
 git push origin [branch name]
 
 
+
+
+
 Time line plan : 
 
 Week 1: Core Architecture & Graphics (Dec 9 – Dec 14)Goal: Have a moving background and a sprite on the screen.Setup (Both):Set up the NDS development environment.Create the Git repo.Define the struct for communication between ARM9 and ARM7 (IPC).
@@ -91,3 +94,38 @@ Presentation:Create the slides using the official Moodle template15151515.Prepar
 Member A explains the Graphics code line-by-line to Member B. Member B explains the Storage/Interrupts to Member A. This is crucial to avoid losing individual points17. 
 
 Mock Exam: Run through the 5-minute presentation and 5-minute demo to ensure you don't go over time18181818.Final Zip: Compress the Uncompiled Source + Binary + Presentation + Instructions into one file19.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Template/
+├── .gitignore
+├── Makefile
+├── STRUCTURE.md
+├── INSTUCTIONS.md
+├── audio/
+│   ├── music/README.md
+│   └── sfx/README.md
+├── data/
+│   ├── backgrounds/  (slope.grit, hud.grit, menu.grit)
+│   └── sprites/      (skier.grit, tree.grit, rock.grit, flag.grit)
+├── source/
+│   ├── main.c
+│   ├── audio/        (audio.h, audio.c)
+│   ├── game/         (game.h/c, player.h/c, obstacle.h/c)
+│   ├── graphics/     (graphics_main.h/c, graphic_sub.h/c)
+│   ├── input/        (input.h, input.c)
+│   ├── timers/       (timers.h, timers.c)
+│   └── utils/        (utils.h/c, storage.h/c)
+└── build/
