@@ -6,8 +6,120 @@
  */
 
 #include "graphic_sub.h"
+#include <stdio.h>
 
-// TODO: Implement graphics_sub_init()
-// TODO: Implement menu_draw()
-// TODO: Implement button_highlight()
-// TODO: Implement gameState_display()
+// Console for bottom screen text
+PrintConsole bottomConsole;
+
+// Define touch zones for buttons
+// Screen is 256x192 pixels
+TouchZone zone_start = { 80, 60, 176, 92 };   // START button (center)
+TouchZone zone_pause = { 80, 60, 176, 92 };   // PAUSE button (same position as start)
+TouchZone zone_slow  = { 32, 130, 96, 162 };  // SLOW button (left)
+TouchZone zone_fast  = { 160, 130, 224, 162 }; // FAST button (right)
+
+/**
+ * @brief Initialize the Sub Engine (Bottom Screen)
+ * 
+ * Sets up:
+ * - Video mode MODE_0_2D (text backgrounds)
+ * - VRAM bank C for sub BG
+ * - Console for text display
+ */
+void graphics_sub_init(void) {
+    // Set video mode for Sub Engine
+    videoSetModeSub(MODE_0_2D);
+    
+    // Map VRAM bank C to Sub Engine backgrounds
+    vramSetBankC(VRAM_C_SUB_BG);
+    
+    // Initialize console on sub screen
+    consoleInit(&bottomConsole, 0, BgType_Text4bpp, BgSize_T_256x256, 31, 0, false, true);
+}
+
+/**
+ * @brief Draw the menu screen based on game state
+ */
+void graphics_sub_drawMenu(GameState state) {
+    consoleSelect(&bottomConsole);
+    consoleClear();
+    
+    switch (state) {
+        case STATE_MENU:
+            iprintf("\n\n");
+            iprintf("    ========================\n");
+            iprintf("    ||   SKI DESCENT     ||\n");
+            iprintf("    ========================\n");
+            iprintf("\n\n");
+            iprintf("       [ TOUCH TO START ]\n");
+            iprintf("\n\n\n");
+            iprintf("    [SLOW]         [FAST]\n");
+            iprintf("\n");
+            iprintf("    Speed: NORMAL\n");
+            break;
+            
+        case STATE_PLAYING:
+            iprintf("\n\n");
+            iprintf("       === PLAYING ===\n");
+            iprintf("\n\n");
+            iprintf("       [ TOUCH TO PAUSE ]\n");
+            iprintf("\n\n\n");
+            iprintf("    [SLOW]         [FAST]\n");
+            iprintf("\n");
+            iprintf("    Use LEFT/RIGHT to steer\n");
+            break;
+            
+        case STATE_PAUSED:
+            iprintf("\n\n");
+            iprintf("       === PAUSED ===\n");
+            iprintf("\n\n");
+            iprintf("       [ TOUCH TO RESUME ]\n");
+            iprintf("\n\n\n");
+            iprintf("    [SLOW]         [FAST]\n");
+            break;
+            
+        case STATE_GAME_OVER:
+            iprintf("\n\n");
+            iprintf("      === GAME OVER ===\n");
+            iprintf("\n\n");
+            iprintf("       [ TOUCH TO RESTART ]\n");
+            iprintf("\n\n\n");
+            iprintf("    Your run has ended!\n");
+            break;
+    }
+}
+
+/**
+ * @brief Highlight a touched button (visual feedback)
+ */
+void graphics_sub_highlightButton(TouchZone* zone) {
+    // For text console, we can't easily highlight
+    // This will be implemented with proper tile graphics later
+    (void)zone;  // Suppress unused warning
+}
+
+/**
+ * @brief Update speed indicator on menu
+ */
+void graphics_sub_updateSpeed(int speed) {
+    consoleSelect(&bottomConsole);
+    
+    // Position cursor at speed display line
+    iprintf("\x1b[13;4H");  // Row 13, Column 4
+    
+    if (speed <= 1) {
+        iprintf("Speed: SLOW  ");
+    } else if (speed >= 4) {
+        iprintf("Speed: FAST  ");
+    } else {
+        iprintf("Speed: NORMAL");
+    }
+}
+
+/**
+ * @brief Clear the sub screen
+ */
+void graphics_sub_clear(void) {
+    consoleSelect(&bottomConsole);
+    consoleClear();
+}

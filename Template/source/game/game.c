@@ -9,7 +9,57 @@
 #include "game.h"
 #include "player.h"
 
-// TODO: Implement game_init()
-// TODO: Implement game_update()
-// TODO: Implement game_setState()
-// TODO: Implement game_reset()
+// Default scroll speed (pixels per frame)
+#define DEFAULT_SCROLL_SPEED 2
+
+/**
+ * @brief Initialize the game structure with default values
+ */
+void game_init(Game* game) {
+    game->state = STATE_MENU;
+    game->score = 0;
+    game->distance = 0;
+    game->scrollSpeed = DEFAULT_SCROLL_SPEED;
+    game->highScore = 0;  // Will be loaded from storage later
+}
+
+/**
+ * @brief Update game logic for one frame
+ */
+void game_update(Game* game) {
+    // Only update if we're playing
+    if (game->state != STATE_PLAYING) {
+        return;
+    }
+    
+    // Update distance based on scroll speed
+    game->distance += game->scrollSpeed;
+    
+    // Update score (1 point per 10 pixels traveled)
+    game->score = game->distance / 10;
+}
+
+/**
+ * @brief Change the game state
+ */
+void game_setState(Game* game, GameState newState) {
+    // Handle state transition logic
+    GameState oldState = game->state;
+    game->state = newState;
+    
+    // Special handling for certain transitions
+    if (newState == STATE_GAME_OVER && game->score > game->highScore) {
+        game->highScore = game->score;
+        // TODO: Save high score to storage
+    }
+}
+
+/**
+ * @brief Reset game to initial playing state (for restart)
+ */
+void game_reset(Game* game) {
+    game->score = 0;
+    game->distance = 0;
+    game->scrollSpeed = DEFAULT_SCROLL_SPEED;
+    game->state = STATE_PLAYING;
+}

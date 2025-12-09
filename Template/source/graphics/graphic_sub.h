@@ -10,10 +10,52 @@
 #define GRAPHIC_SUB_H
 
 #include <nds.h>
+#include "../game/game.h"
 
-// TODO: Declare sub engine init function
-// TODO: Declare menu drawing functions
-// TODO: Declare button highlight functions
-// TODO: Declare game state display functions
+/**
+ * @brief Touch button zone definition
+ * 
+ * Defines a rectangular touch area on the bottom screen.
+ */
+typedef struct {
+    int x1, y1;  // Top-left corner
+    int x2, y2;  // Bottom-right corner
+} TouchZone;
+
+// Touch zones for menu buttons
+extern TouchZone zone_start;
+extern TouchZone zone_pause;
+extern TouchZone zone_slow;
+extern TouchZone zone_fast;
+
+/** Initialize the Sub Engine (Bottom Screen)
+ * Sets up video mode, VRAM, and background for menu display.
+ */
+void graphics_sub_init(void);
+
+/**
+ * @brief Draw the menu screen
+ * @param state Current game state
+ * 
+ * Draws appropriate menu based on game state (main menu, pause, game over).
+ */
+void graphics_sub_drawMenu(GameState state);
+
+/**
+ * @brief Highlight a button when touched
+ * @param zone The touch zone that was pressed
+ */
+void graphics_sub_highlightButton(TouchZone* zone);
+
+/**
+ * @brief Update the speed indicator on menu
+ * @param speed Current scroll speed value
+ */
+void graphics_sub_updateSpeed(int speed);
+
+/**
+ * @brief Clear the sub screen
+ */
+void graphics_sub_clear(void);
 
 #endif // GRAPHIC_SUB_H
