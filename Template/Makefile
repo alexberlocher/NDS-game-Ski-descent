@@ -18,9 +18,9 @@ include $(DEVKITARM)/ds_rules
 #---------------------------------------------------------------------------------
 TARGET		:=	$(shell basename $(CURDIR))
 BUILD		:=	build
-SOURCES		:=	source
+SOURCES 	:= 	$(shell [ -d source ] && find source -type d) # source folder + all 
 DATA		:=  
-INCLUDES	:=	include
+INCLUDES	:=	include source
 GRAPHICS	:=	data
 AUDIO       :=  audio
 PRECOMPILED := precompiled
@@ -44,7 +44,7 @@ LDFLAGS	=	-specs=ds_arm9.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 #---------------------------------------------------------------------------------
 # any extra libraries we wish to link with the project
 #---------------------------------------------------------------------------------
-LIBS	:= -lnds9 -lmm9 -lm
+LIBS	:= -lfat -lnds9 -lmm9 -lm
  
  
 #---------------------------------------------------------------------------------
@@ -71,12 +71,20 @@ export DEPSDIR	:=	$(CURDIR)/$(BUILD)
 CFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
 CPPFILES	:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.cpp)))
 SFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.s)))
-BINFILES	:=	$(foreach dir,$(DATA),$(notdir $(wildcard $(dir)/*.*))) soundbank.bin
 PNGFILES	:=	$(foreach dir,$(GRAPHICS),$(notdir $(wildcard $(dir)/*.png)))
 PRECFILES	:=	$(foreach dir,$(PRECOMPILED),$(notdir $(wildcard $(dir)/*.o)))	
 
-# build audio file list, include full path
-export AUDIOFILES	:=	$(foreach dir,$(notdir $(wildcard $(AUDIO)/*.*)),$(CURDIR)/$(AUDIO)/$(dir))
+# build audio file list, include full path (only actual audio files)
+export AUDIOFILES	:=	$(wildcard $(AUDIO)/music/*.mod) $(wildcard $(AUDIO)/music/*.xm) \
+						$(wildcard $(AUDIO)/music/*.s3m) $(wildcard $(AUDIO)/music/*.it) \
+						$(wildcard $(AUDIO)/sfx/*.wav)
+
+# Only include soundbank.bin if there are audio files
+ifneq ($(strip $(AUDIOFILES)),)
+BINFILES	:=	$(foreach dir,$(DATA),$(notdir $(wildcard $(dir)/*.*))) soundbank.bin
+else
+BINFILES	:=	$(foreach dir,$(DATA),$(notdir $(wildcard $(dir)/*.*)))
+endif
  
 #---------------------------------------------------------------------------------
 # use CXX for linking C++ projects, CC for standard C
@@ -139,8 +147,9 @@ $(OUTPUT).elf	:	$(OFILES)
 # Copying precompiled code
 #---------------------------------------------------------------------------------
 precompiled: 
-	@ cp $(CURDIR)/../$(PRECOMPILED)/* .
-
+	@if [ -d $(CURDIR)/../$(PRECOMPILED) ] && [ "$$(ls -A $(CURDIR)/../$(PRECOMPILED) 2>/dev/null)" ]; then \
+		cp $(CURDIR)/../$(PRECOMPILED)/* .; \
+	fi
 
 #---------------------------------------------------------------------------------
 # rule to build soundbank from music files

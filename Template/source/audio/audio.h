@@ -12,9 +12,29 @@
 #include <nds.h>
 #include <maxmod9.h>
 
-// TODO: Declare audio init function
-// TODO: Declare music play/stop functions
-// TODO: Declare SFX play functions (crash, beep)
-// TODO: Define SFX IDs
+/**
+ * @brief Initialize the audio system
+ */
+void audio_init(void);
+
+/**
+ * @brief Start playing background music
+ */
+void audio_playMusic(void);
+
+/**
+ * @brief Stop background music
+ */
+void audio_stopMusic(void);
+
+/**
+ * @brief Play crash sound effect
+ */
+void audio_playSfxCrash(void);
+
+/**
+ * @brief Play beep sound effect
+ */
+void audio_playSfxBeep(void);
 
 #endif // AUDIO_H

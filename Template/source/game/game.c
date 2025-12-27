@@ -7,7 +7,6 @@
  */
 
 #include "game.h"
-#include "player.h"
 
 // Default scroll speed (pixels per frame)
 #define DEFAULT_SCROLL_SPEED 2
@@ -43,8 +42,9 @@ void game_update(Game* game) {
  * @brief Change the game state
  */
 void game_setState(Game* game, GameState newState) {
-    // Handle state transition logic
-    GameState oldState = game->state;
+    // Store old state for potential transition logic
+    // GameState oldState = game->state;  // Uncomment when needed
+    
     game->state = newState;
     
     // Special handling for certain transitions

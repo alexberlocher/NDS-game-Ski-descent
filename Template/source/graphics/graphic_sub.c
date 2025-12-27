@@ -27,13 +27,27 @@ TouchZone zone_fast  = { 160, 130, 224, 162 }; // FAST button (right)
  * - Console for text display
  */
 void graphics_sub_init(void) {
-    // Set video mode for Sub Engine
-    videoSetModeSub(MODE_0_2D);
+    // Enable VRAM bank C for sub engine backgrounds
+    VRAM_C_CR = VRAM_ENABLE          // Enable the bank
+              | VRAM_C_SUB_BG;       // Map to sub engine BG
     
-    // Map VRAM bank C to Sub Engine backgrounds
-    vramSetBankC(VRAM_C_SUB_BG);
+    // Configure sub engine in mode 0 (2D) with BG0 active
+    // BG0 = Menu/UI display
+    REG_DISPCNT_SUB = MODE_0_2D 
+                    | DISPLAY_BG0_ACTIVE;
     
-    // Initialize console on sub screen
+    // Configure BG0 for menu (text layer)
+    REG_BG0CNT_SUB = BG_32x32        // 256x256 pixels (32x32 tiles)
+                   | BG_COLOR_16     // 4bpp (16 colors)
+                   | BG_MAP_BASE(31) // Map at VRAM offset 31
+                   | BG_TILE_BASE(0) // Tiles at VRAM offset 0
+                   | BG_PRIORITY(0); // Highest priority
+    
+    // Initialize scroll registers to 0
+    REG_BG0HOFS_SUB = 0;
+    REG_BG0VOFS_SUB = 0;
+    
+    // Initialize console on sub screen for text output
     consoleInit(&bottomConsole, 0, BgType_Text4bpp, BgSize_T_256x256, 31, 0, false, true);
 }
 
