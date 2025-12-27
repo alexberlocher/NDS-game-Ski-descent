@@ -10,6 +10,8 @@
 #define GAME_H
 
 #include <nds.h>
+#include "player.h"
+#include "obstacle.h"
 
 /**
  * @brief Game state enumeration
@@ -29,12 +31,14 @@ typedef enum {
  * 
  * Holds all game-related data including state, score, and settings.
  */
-typedef struct {
-    GameState state;      // Current game state
-    int score;            // Current score (based on distance)
-    int distance;         // Distance traveled in pixels
-    int scrollSpeed;      // Current scroll speed (pixels per frame)
-    int highScore;        // Best score (loaded from storage)
+typedef struct Game {
+    GameState state;           // Current game state
+    int score;                 // Current score (based on distance)
+    int distance;              // Distance traveled in pixels
+    int scrollSpeed;           // Current scroll speed (pixels per frame)
+    int highScore;             // Best score (loaded from storage)
+    Player player;             // The skier
+    ObstacleManager obstacles; // Obstacle manager
 } Game;
 
 /**

@@ -22,11 +22,11 @@ typedef struct {
     int x2, y2;  // Bottom-right corner
 } TouchZone;
 
-// Touch zones for menu buttons
-extern TouchZone zone_start;
-extern TouchZone zone_pause;
-extern TouchZone zone_slow;
-extern TouchZone zone_fast;
+// Touch zones for menu buttons (defined in STRUCTURE.md)
+extern TouchZone zone_start;     // START/PLAY/RESUME: x:88-168, y:60-100
+extern TouchZone zone_pause;     // PAUSE: x:88-168, y:110-150
+extern TouchZone zone_speedUp;   // SPEED UP: x:180-240, y:60-100
+extern TouchZone zone_speedDown; // SPEED DOWN: x:180-240, y:110-150
 
 /** Initialize the Sub Engine (Bottom Screen)
  * Sets up video mode, VRAM, and background for menu display.

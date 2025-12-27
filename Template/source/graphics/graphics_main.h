@@ -10,6 +10,8 @@
 #define GRAPHICS_MAIN_H
 
 #include <nds.h>
+#include "../game/player.h"
+#include "../game/obstacle.h"
 
 /**
  * @brief Background layer IDs for Main Engine
@@ -44,5 +46,17 @@ void graphics_main_updateHUD(int score, int distance);
  * @brief Clear the main screen (for transitions)
  */
 void graphics_main_clear(void);
+
+/**
+ * @brief Draw player and obstacles as text characters (temporary)
+ * Uses dirty-rect approach to prevent flickering.
+ */
+void graphics_main_drawGame(Player* player, ObstacleManager* obstacles);
+
+/**
+ * @brief Reset draw state (call when restarting game)
+ * Clears previous position tracking and game area.
+ */
+void graphics_main_resetDrawState(void);
 
 #endif

@@ -93,3 +93,79 @@ void graphics_main_clear(void) {
     consoleSelect(&topConsole);
     consoleClear();
 }
+
+// Previous positions for dirty-rect clearing (prevents full screen clear)
+static int prevPlayerCol = -1;
+static int prevPlayerRow = -1;
+static int prevObsCol[MAX_OBSTACLES];
+static int prevObsRow[MAX_OBSTACLES];
+
+/**
+ * @brief Draw player and obstacles as text characters
+ *
+ * Console is 32 columns x 24 rows
+ * Screen is 256x192 pixels
+ * Each character = 8x8 pixels
+ * So: col = x / 8, row = y / 8
+ *
+ * Uses dirty-rect approach: only clear previous positions instead of
+ * clearing entire game area each frame (prevents flickering).
+ */
+void graphics_main_drawGame(Player* player, ObstacleManager* obstacles) {
+    consoleSelect(&topConsole);
+
+    // Clear previous player position (dirty rect)
+    if (prevPlayerRow >= 5 && prevPlayerRow < 24 && prevPlayerCol >= 0 && prevPlayerCol < 32) {
+        iprintf("\x1b[%d;%dH ", prevPlayerRow, prevPlayerCol);
+    }
+
+    // Clear previous obstacle positions
+    for (int i = 0; i < MAX_OBSTACLES; i++) {
+        if (prevObsRow[i] >= 5 && prevObsRow[i] < 24 && prevObsCol[i] >= 0 && prevObsCol[i] < 32) {
+            iprintf("\x1b[%d;%dH ", prevObsRow[i], prevObsCol[i]);
+        }
+        prevObsRow[i] = -1;
+        prevObsCol[i] = -1;
+    }
+
+    // Draw player as "A" character
+    int playerCol = player->x / 8;
+    int playerRow = player->y / 8;
+    if (playerRow >= 5 && playerRow < 24 && playerCol >= 0 && playerCol < 32) {
+        iprintf("\x1b[%d;%dHA", playerRow, playerCol);
+    }
+    prevPlayerCol = playerCol;
+    prevPlayerRow = playerRow;
+
+    // Draw obstacles as "X" (tree) or "O" (rock) characters
+    for (int i = 0; i < MAX_OBSTACLES; i++) {
+        if (obstacles->obstacles[i].active) {
+            int obsCol = obstacles->obstacles[i].x / 8;
+            int obsRow = obstacles->obstacles[i].y / 8;
+            if (obsRow >= 5 && obsRow < 24 && obsCol >= 0 && obsCol < 32) {
+                char symbol = (obstacles->obstacles[i].type == OBSTACLE_TREE) ? 'T' : 'R';
+                iprintf("\x1b[%d;%dH%c", obsRow, obsCol, symbol);
+            }
+            prevObsCol[i] = obsCol;
+            prevObsRow[i] = obsRow;
+        }
+    }
+}
+
+/**
+ * @brief Reset draw state (call when restarting game)
+ */
+void graphics_main_resetDrawState(void) {
+    prevPlayerCol = -1;
+    prevPlayerRow = -1;
+    for (int i = 0; i < MAX_OBSTACLES; i++) {
+        prevObsCol[i] = -1;
+        prevObsRow[i] = -1;
+    }
+
+    // Clear game area once
+    consoleSelect(&topConsole);
+    for (int row = 5; row < 24; row++) {
+        iprintf("\x1b[%d;0H                                ", row);
+    }
+}

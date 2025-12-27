@@ -11,12 +11,18 @@
 // Console for bottom screen text
 PrintConsole bottomConsole;
 
-// Define touch zones for buttons
-// Screen is 256x192 pixels
-TouchZone zone_start = { 80, 60, 176, 92 };   // START button (center)
-TouchZone zone_pause = { 80, 60, 176, 92 };   // PAUSE button (same position as start)
-TouchZone zone_slow  = { 32, 130, 96, 162 };  // SLOW button (left)
-TouchZone zone_fast  = { 160, 130, 224, 162 }; // FAST button (right)
+/**
+ * Touch zones as defined in STRUCTURE.md:
+ * | Zone       | X Range | Y Range | Action         |
+ * | Start/Play | 88-168  | 60-100  | Start/Resume   |
+ * | Pause      | 88-168  | 110-150 | Pause game     |
+ * | Speed Up   | 180-240 | 60-100  | Increase speed |
+ * | Speed Down | 180-240 | 110-150 | Decrease speed |
+ */
+TouchZone zone_start    = { 88, 60, 168, 100 };   // START/PLAY/RESUME
+TouchZone zone_pause    = { 88, 110, 168, 150 };  // PAUSE
+TouchZone zone_speedUp  = { 180, 60, 240, 100 };  // SPEED UP
+TouchZone zone_speedDown = { 180, 110, 240, 150 }; // SPEED DOWN
 
 /**
  * @brief Initialize the Sub Engine (Bottom Screen)

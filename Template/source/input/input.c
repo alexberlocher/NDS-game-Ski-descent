@@ -7,17 +7,45 @@
 
 #include "input.h"
 #include "../graphics/graphic_sub.h"
+#include "../game/player.h"
+#include "../timers/timers.h"
+#include <stdio.h>
 
 // Track if touch was already pressed (to detect new press vs hold)
 static bool wasTouching = false;
 
+// Flag set by START key interrupt
+static volatile bool startKeyPressed = false;
+
+/**
+ * @brief Keys Interrupt Service Routine
+ * Called when START button is pressed (hardware interrupt)
+ */
+void keysISR(void) {
+    // Read which key triggered the interrupt
+    u16 keys = ~(REG_KEYINPUT);
+
+    if (keys & KEY_START) {
+        startKeyPressed = true;
+    }
+}
+
 /**
  * @brief Initialize input system
+ * Sets up keypad interrupt for START button
  */
 void input_init(void) {
-    // For now, we use polling
-    // Key interrupts (IRQ) will be added in Week 2
     wasTouching = false;
+    startKeyPressed = false;
+
+    // Configure START button to trigger interrupt (REG_KEYCNT)
+    // Bit 14: Enable key interrupt
+    // KEY_START: The key to monitor
+    REG_KEYCNT = KEY_START | (1 << 14);
+
+    // Set ISR and enable IRQ for keys
+    irqSet(IRQ_KEYS, &keysISR);
+    irqEnable(IRQ_KEYS);
 }
 
 /**
@@ -32,11 +60,9 @@ bool input_touchInZone(touchPosition* touch, TouchZone* zone) {
  * @brief Get current touch position
  */
 bool input_getTouch(touchPosition* touch) {
-    if (keysHeld() & KEY_TOUCH) {
-        touchRead(touch);
-        return true;
-    }
-    return false;
+    touchRead(touch);
+    // Valid touch if px or py is non-zero
+    return (touch->px | touch->py) != 0;
 }
 
 /**
@@ -46,78 +72,115 @@ bool input_getTouch(touchPosition* touch) {
  * - Touchscreen: Start/Pause, Speed buttons
  * - Keypad: Left/Right for steering (in playing state)
  */
+// External reference to bottom console
+extern PrintConsole bottomConsole;
+
 void input_update(Game* game) {
+    // Read touch coordinates directly (Simon game method)
     touchPosition touch;
-    bool isTouching = input_getTouch(&touch);
-    
-    // Detect NEW touch (not held from last frame)
-    bool newTouch = isTouching && !wasTouching;
-    wasTouching = isTouching;
-    
-    // Handle touch input based on game state
-    if (newTouch) {
+    touchRead(&touch);
+
+    // Debug: always show touch status on bottom screen
+    consoleSelect(&bottomConsole);
+    iprintf("\x1b[21;0HT:%3d,%3d H:%04X", touch.px, touch.py, (unsigned)keysHeld());
+
+    // Check if touch is valid (Simon method: px || py)
+    bool isTouching = (touch.px || touch.py);
+
+    // Only process NEW touch (not held from last frame)
+    if (isTouching && !wasTouching) {
+        // Handle based on game state
         switch (game->state) {
             case STATE_MENU:
-                // Touch anywhere in start zone to begin
+                // Touch START zone to start game
                 if (input_touchInZone(&touch, &zone_start)) {
                     game_setState(game, STATE_PLAYING);
+                    timers_startSpawnTimer(game);
                     graphics_sub_drawMenu(game->state);
                 }
                 break;
-                
+
             case STATE_PLAYING:
-                // Touch to pause
+                // PAUSE zone
                 if (input_touchInZone(&touch, &zone_pause)) {
                     game_setState(game, STATE_PAUSED);
                     graphics_sub_drawMenu(game->state);
                 }
-                // Speed buttons
-                else if (input_touchInZone(&touch, &zone_slow)) {
-                    if (game->scrollSpeed > 1) {
-                        game->scrollSpeed--;
-                        graphics_sub_updateSpeed(game->scrollSpeed);
-                    }
-                }
-                else if (input_touchInZone(&touch, &zone_fast)) {
+                // SPEED UP zone
+                else if (input_touchInZone(&touch, &zone_speedUp)) {
                     if (game->scrollSpeed < 5) {
                         game->scrollSpeed++;
                         graphics_sub_updateSpeed(game->scrollSpeed);
                     }
                 }
+                // SPEED DOWN zone
+                else if (input_touchInZone(&touch, &zone_speedDown)) {
+                    if (game->scrollSpeed > 1) {
+                        game->scrollSpeed--;
+                        graphics_sub_updateSpeed(game->scrollSpeed);
+                    }
+                }
                 break;
-                
+
             case STATE_PAUSED:
-                // Touch to resume
-                if (input_touchInZone(&touch, &zone_pause)) {
+                // Touch START zone to resume
+                if (input_touchInZone(&touch, &zone_start)) {
                     game_setState(game, STATE_PLAYING);
                     graphics_sub_drawMenu(game->state);
                 }
                 break;
-                
+
             case STATE_GAME_OVER:
-                // Touch anywhere to restart
-                game_reset(game);
-                graphics_sub_drawMenu(game->state);
+                // Touch START zone to restart
+                if (input_touchInZone(&touch, &zone_start)) {
+                    game_reset(game);
+                    timers_startSpawnTimer(game);
+                    graphics_sub_drawMenu(game->state);
+                }
                 break;
         }
     }
+    wasTouching = isTouching;
     
-    // Handle keypad input (only when playing)
-    // Left/Right steering will be implemented with player movement in Week 2
+    // Handle keypad input
+    u32 keysPressed = keysDown();  // Keys just pressed this frame
+    u32 keysHeldNow = keysHeld();  // Keys currently held
+
+    // A button to start game from menu
+    if (game->state == STATE_MENU && (keysPressed & KEY_A)) {
+        game_setState(game, STATE_PLAYING);
+        timers_startSpawnTimer(game);
+        graphics_sub_drawMenu(game->state);
+    }
+
+    // Playing state controls
     if (game->state == STATE_PLAYING) {
-        u32 keys = keysHeld();
-        
-        if (keys & KEY_LEFT) {
-            // Move player left (to be implemented)
+        if (keysHeldNow & KEY_LEFT) {
+            player_moveLeft(&game->player);
         }
-        if (keys & KEY_RIGHT) {
-            // Move player right (to be implemented)
+        if (keysHeldNow & KEY_RIGHT) {
+            player_moveRight(&game->player);
         }
-        
-        // Start button can also pause (using keysDown for single press)
-        if (keysDown() & KEY_START) {
+
+        // Start button to pause (using IRQ flag OR polling)
+        if (startKeyPressed || (keysPressed & KEY_START)) {
+            startKeyPressed = false;  // Clear IRQ flag
             game_setState(game, STATE_PAUSED);
             graphics_sub_drawMenu(game->state);
         }
+    }
+
+    // START button to resume from pause (IRQ)
+    if (game->state == STATE_PAUSED && startKeyPressed) {
+        startKeyPressed = false;
+        game_setState(game, STATE_PLAYING);
+        graphics_sub_drawMenu(game->state);
+    }
+
+    // A button to restart from game over
+    if (game->state == STATE_GAME_OVER && (keysPressed & KEY_A)) {
+        game_reset(game);
+        timers_startSpawnTimer(game);
+        graphics_sub_drawMenu(game->state);
     }
 }

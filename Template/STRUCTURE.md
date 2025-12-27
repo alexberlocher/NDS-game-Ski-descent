@@ -58,12 +58,58 @@ A fast-paced skiing game for the Nintendo DS. The player controls a skier descen
 
 ### Touchscreen Zones
 
-| Zone       | X Range   | Y Range   | Action           |
-| ---------- | --------- | --------- | ---------------- |
-| Start/Play | 88-168    | 60-100    | Start/Resume     |
-| Pause      | 88-168    | 110-150   | Pause game       |
-| Speed Up   | 180-240   | 60-100    | Increase speed   |
-| Speed Down | 180-240   | 110-150   | Decrease speed   |
+```text
+Bottom Screen (256 x 192 pixels)
+┌─────────────────────────────────────────────────────────────┐
+│  0                    128                               255 │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │                                                      │ 0 │
+│  │                     TITLE                            │   │
+│  │                  "SKI DESCENT"                       │   │
+│  │                                                      │   │
+│  │    ┌─────────────────┐      ┌─────────────────┐      │60 │
+│  │    │                 │      │                 │      │   │
+│  │    │   START/PLAY    │      │    SPEED UP     │      │   │
+│  │    │   (88-168)      │      │   (180-240)     │      │   │
+│  │    │                 │      │                 │      │   │
+│  │    └─────────────────┘      └─────────────────┘      │100│
+│  │                                                      │   │
+│  │    ┌─────────────────┐      ┌─────────────────┐      │110│
+│  │    │                 │      │                 │      │   │
+│  │    │     PAUSE       │      │   SPEED DOWN    │      │   │
+│  │    │   (88-168)      │      │   (180-240)     │      │   │
+│  │    │                 │      │                 │      │   │
+│  │    └─────────────────┘      └─────────────────┘      │150│
+│  │                                                      │   │
+│  │              HIGH SCORE: 0000                        │   │
+│  │                                                      │   │
+│  └──────────────────────────────────────────────────────┘192│
+└─────────────────────────────────────────────────────────────┘
+```
+
+| Zone       | X Range | Y Range | Action         |
+| ---------- | ------- | ------- | -------------- |
+| Start/Play | 88-168  | 60-100  | Start/Resume   |
+| Pause      | 88-168  | 110-150 | Pause game     |
+| Speed Up   | 180-240 | 60-100  | Increase speed |
+| Speed Down | 180-240 | 110-150 | Decrease speed |
+
+#### Touch Detection Code
+
+```c
+// Check if touch is within a zone
+bool isTouchInZone(int x, int y, int x1, int y1, int x2, int y2) {
+    return (x >= x1 && x <= x2 && y >= y1 && y <= y2);
+}
+
+// Example usage in input handling
+touchPosition touch;
+touchRead(&touch);
+
+if (isTouchInZone(touch.px, touch.py, 88, 60, 168, 100)) {
+    // START/PLAY pressed
+}
+```
 
 ---
 
@@ -91,7 +137,7 @@ git push origin feature/your-feature-name
 
 ## 4. Development Timeline
 
-### Week 1: Core Architecture & Graphics (Dec 9-14)
+### Week 1: Core Architecture & Graphics (Dec 9-14) ✅ COMPLETED
 
 **Goal:** Moving background + sprite on screen
 
@@ -103,80 +149,80 @@ git push origin feature/your-feature-name
 
 #### Member A (Main Engine)
 
-| Task                                                        | Status      |
-| ----------------------------------------------------------- | ----------- |
-| Initialize Main Engine with BG1 (Rotoscale/Tiled) for slope | In Progress |
-| Implement scrolling function for slope                      | Pending     |
-| Initialize BG0 (Tiled) for HUD                              | Pending     |
+| Task                                                        | Status    |
+| ----------------------------------------------------------- | --------- |
+| Initialize Main Engine with BG1 (Rotoscale/Tiled) for slope | ✅ Done   |
+| Implement scrolling function for slope                      | ✅ Done   |
+| Initialize BG0 (Tiled) for HUD                              | ✅ Done   |
 
 #### Member B (Sub Engine & Utils)
 
-| Task                                            | Status      |
-| ----------------------------------------------- | ----------- |
-| Initialize Sub Engine with BG0 (Tiled) for Menu | In Progress |
-| Load skier sprite into VRAM                     | Pending     |
-| Set up basic game loop                          | Pending     |
+| Task                                            | Status    |
+| ----------------------------------------------- | --------- |
+| Initialize Sub Engine with BG0 (Tiled) for Menu | ✅ Done   |
+| Load skier sprite into VRAM                     | ⚠️ Text placeholder (no sprite yet) |
+| Set up basic game loop                          | ✅ Done   |
 
 ---
 
-### Week 2: Inputs, Logic & Physics (Dec 15-21)
+### Week 2: Inputs, Logic & Physics (Dec 15-21) ✅ COMPLETED
 
 **Goal:** Playable game (move, collide, game over)
 
 #### Member A (Gameplay Loop)
 
-| Task                                              | Priority      |
-| ------------------------------------------------- | ------------- |
-| Implement obstacle spawning logic (Timer-based)   | High          |
-| Implement collision detection (Skier vs Obstacle) | High          |
-| Create "Game Over" state logic                    | **Mandatory** |
+| Task                                              | Status    |
+| ------------------------------------------------- | --------- |
+| Implement obstacle spawning logic (Timer-based)   | ✅ Done   |
+| Implement collision detection (Skier vs Obstacle) | ✅ Done   |
+| Create "Game Over" state logic                    | ✅ Done   |
 
 #### Member B (Inputs & Interrupts)
 
-| Task                                   | Priority      |
-| -------------------------------------- | ------------- |
-| Keypad polling for Left/Right movement | High          |
-| Keypad IRQ for Start/Pause button      | **Mandatory** |
-| Touchscreen X/Y coordinate detection   | High          |
+| Task                                   | Status    |
+| -------------------------------------- | --------- |
+| Keypad polling for Left/Right movement | ✅ Done   |
+| Keypad IRQ for Start/Pause button      | ✅ Done   |
+| Touchscreen X/Y coordinate detection   | ✅ Done   |
 
 ---
 
-### Week 3: Audio & Optional Features (Dec 22-28)
+### Week 3: Audio & Optional Features (Dec 22-28) 🔄 IN PROGRESS
 
 **Goal:** Sound system + Grade 5 optional peripheral
 
 #### Member A (Audio)
 
-| Task                                     | Priority      |
-| ---------------------------------------- | ------------- |
-| Load 1 music track + 2 SFX (crash, beep) | **Mandatory** |
-| ARM7 sound mixer setup                   | **Mandatory** |
-| Music loop + event-triggered SFX         | High          |
+| Task                                     | Status    |
+| ---------------------------------------- | --------- |
+| Load 1 music track + 2 SFX (crash, beep) | ⚠️ Code ready, needs audio files |
+| ARM7 sound mixer setup                   | ⚠️ Code ready, needs audio files |
+| Music loop + event-triggered SFX         | ⚠️ Code ready, needs audio files |
 
-#### Member B (Secondary Storage - Grade 5)
+#### Member B (Secondary Storage)
 
-| Task                                | Priority     |
-| ----------------------------------- | ------------ |
-| Implement libfat for SD card access | **Optional** |
-| `saveHighScore(int score)` function | **Optional** |
-| `loadHighScore()` function          | **Optional** |
+| Task                                | Status    |
+| ----------------------------------- | --------- |
+| Implement libfat for SD card access | ✅ Done   |
+| `saveHighScore(int score)` function | ✅ Done   |
+| `loadHighScore()` function          | ✅ Done   |
 
 ---
 
-### Week 4: Polish & Documentation (Dec 29 - Jan 4)
+### Week 4: Polish & Documentation (Dec 29 - Jan 4) 📋 TODO
 
 **Goal:** Complete game cycle + submission preparation
 
 #### Both Members
 
-| Task                                            | Priority      |
-| ----------------------------------------------- | ------------- |
-| Complete game cycle: Start -> Play -> Game Over | **Mandatory** |
-| Bug check: Reset score, timers, position        | High          |
-| Add function comments                           | High          |
-| Create "How to Play" documentation              | High          |
-| Prepare presentation slides (Moodle template)   | High          |
-| Document peripheral usage justifications        | High          |
+| Task                                            | Status    |
+| ----------------------------------------------- | --------- |
+| Complete game cycle: Start -> Play -> Game Over | ✅ Done   |
+| Bug check: Reset score, timers, position        | 🔄 Testing needed |
+| Add function comments                           | ✅ Done   |
+| Create "How to Play" documentation              | ❌ Pending |
+| Prepare presentation slides (Moodle template)   | ❌ Pending |
+| Document peripheral usage justifications        | ❌ Pending |
 
 ---
 
@@ -500,16 +546,87 @@ int main(void) {
 
 ---
 
-## 9. Build & Run
 
-```bash
-# Clean previous build
-make clean
-
-# Build the project
-make
-
-# Output: Template.nds
-```
 
 Run `Template.nds` in an emulator (DeSmuME, melonDS) or on real hardware with a flashcart.
+
+---
+
+## 9. Current Implementation Status (Week 2 End)
+
+### Completed Features
+
+| Feature | Files | Description |
+| ------- | ----- | ----------- |
+| Game State Machine | `game.c/h` | STATE_MENU, STATE_PLAYING, STATE_PAUSED, STATE_GAME_OVER |
+| Player Movement | `player.c/h` | Left/Right movement with screen boundary checks |
+| Obstacle System | `obstacle.c/h` | Random spawning, AABB collision detection, pooled management |
+| Main Engine Graphics | `graphics_main.c/h` | BG0 (HUD) + BG1 (slope), console-based rendering |
+| Sub Engine Graphics | `graphic_sub.c/h` | Menu UI, state-based display |
+| Input System | `input.c/h` | Keypad polling + IRQ (START), touchscreen zones |
+| Timer System | `timers.c/h` | Frame-based spawn timer (software) |
+| Storage System | `storage.c/h` | FAT filesystem for high score persistence |
+| Audio Framework | `audio.c/h` | MaxMod integration ready |
+
+### Incomplete / Needs Work
+
+| Feature | Issue | Priority |
+| ------- | ----- | -------- |
+| Audio Files | No .mod/.wav files in audio/ folder | **HIGH** (Mandatory) |
+| Sprite Graphics | Using text characters instead of OAM sprites | Medium |
+| Background Tiles | No actual tile graphics loaded | Medium |
+| Hardware Timer | Using software counter instead of TIMER0 IRQ | Low |
+| High Score Integration | storage functions not called from game | Medium |
+
+### Not Started
+
+| Feature | Description |
+| ------- | ----------- |
+| Presentation Slides | Moodle template not prepared |
+| How to Play Doc | User instructions not written |
+
+---
+
+## 10. Mandatory Peripheral Checklist
+
+| # | Peripheral | Status | Implementation |
+| - | ---------- | ------ | -------------- |
+| 1 | ARM Processors | Done | ARM9: game logic, graphics, input. ARM7: default (audio ready) |
+| 2 | Timers | Partial | Using software frame counter. Need hardware TIMER0 for full marks |
+| 3 | Graphics Engines | Done | Main: BG0+BG1, Sub: BG0 |
+| 4 | Keypad + IRQ | Done | LEFT/RIGHT polling, START IRQ for pause |
+| 5 | Touchscreen | Done | X/Y detection for menu buttons |
+| 6 | Sound | Missing | Code ready but no audio files |
+
+### Optional Peripherals
+
+| # | Peripheral | Status | Implementation |
+| - | ---------- | ------ | -------------- |
+| 7 | Secondary Storage | Done | libfat high score save/load |
+| 8 | WiFi | N/A | Not planned |
+| 9 | Sprites | Missing | Using text characters (need OAM sprites) |
+
+---
+
+## 11. Next Steps (Priority Order)
+
+1. **[CRITICAL] Add Audio Files**
+   - Add `.mod` or `.xm` file to `audio/music/`
+   - Add crash.wav and beep.wav to `audio/sfx/`
+   - Uncomment `#define AUDIO_ENABLED` in audio.c
+   - Call `audio_playMusic()` when game starts
+   - Call `audio_playSfxCrash()` on collision
+
+2. **[HIGH] Integrate Storage**
+   - Call `storage_init()` in main.c
+   - Load high score on startup
+   - Save high score on game over
+
+3. **[MEDIUM] Add Sprite Graphics**
+   - Create skier.png, tree.png, rock.png (16x16)
+   - Add .grit files for conversion
+   - Implement OAM allocation in graphics_main.c
+
+4. **[LOW] Hardware Timer**
+   - Replace frame counter with TIMER0 IRQ
+   - Use `timerStart()` and IRQ handler
