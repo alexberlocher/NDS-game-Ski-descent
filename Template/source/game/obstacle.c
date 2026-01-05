@@ -44,8 +44,15 @@ bool obstacle_spawn(ObstacleManager* manager) {
             // Spawn above screen (will scroll into view)
             obs->y = -OBSTACLE_HEIGHT;
 
-            // Random type (tree or rock)
-            obs->type = (rand() % 2 == 0) ? OBSTACLE_TREE : OBSTACLE_ROCK;
+            // Random type (tree, rock, or snowman)
+            int randType = rand() % 3;
+            if (randType == 0) {
+                obs->type = OBSTACLE_TREE;
+            } else if (randType == 1) {
+                obs->type = OBSTACLE_ROCK;
+            } else {
+                obs->type = OBSTACLE_SNOWMAN;
+            }
 
             obs->width = OBSTACLE_WIDTH;
             obs->height = OBSTACLE_HEIGHT;
@@ -76,7 +83,7 @@ void obstacle_updateAll(ObstacleManager* manager) {
     }
 }
 
-bool obstacle_checkCollision(ObstacleManager* manager, Player* player) {
+ObstacleType obstacle_checkCollision(ObstacleManager* manager, Player* player) {
     CollisionBox playerBox;
     player_getCollisionBox(player, &playerBox);
 
@@ -88,12 +95,12 @@ bool obstacle_checkCollision(ObstacleManager* manager, Player* player) {
                              playerBox.width, playerBox.height,
                              obs->x, obs->y,
                              obs->width, obs->height)) {
-                return true;  // Collision!
+                return obs->type;  // Return the type of obstacle hit
             }
         }
     }
 
-    return false;
+    return OBSTACLE_NONE;  // No collision
 }
 
 void obstacle_clearAll(ObstacleManager* manager) {

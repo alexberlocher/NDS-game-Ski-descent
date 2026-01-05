@@ -31,12 +31,12 @@ int main(void) {
     // INITIALIZATION
     // =====================
     
-    // Initialize IRQ system FIRST - required for touchscreen!
+    // Initialize IRQ system FIRST - required for touchscreen and audio!
     irqInit();
-    irqEnable(IRQ_VBLANK);
+    irqEnable(IRQ_VBLANK | IRQ_TIMER0 | IRQ_TIMER1);
     
-    // Power on 2D graphics engines
-    powerOn(POWER_ALL_2D);
+    // Power on all required hardware (2D engines, etc.)
+    powerOn(POWER_ALL);
     
     // Set main screen to top, sub screen to bottom
     lcdMainOnTop();
@@ -54,8 +54,8 @@ int main(void) {
     //     game.highScore = storage_loadHighScore();
     // }
 
-    // Initialize audio system (disabled until audio files are added)
-    // audio_init();
+    // Initialize audio system
+    audio_init();
 
     // Initialize input system
     input_init();
@@ -72,6 +72,9 @@ int main(void) {
     while (1) {
         // 1. Wait for VBlank FIRST (sync with hardware)
         swiWaitForVBlank();
+
+        // Update audio system (MaxMod)
+        audio_update();
 
         // 2. Scan keys after VBlank
         scanKeys();

@@ -54,7 +54,15 @@ void game_update(Game* game) {
     obstacle_updateAll(&game->obstacles);
 
     // Check for collision with player
-    if (obstacle_checkCollision(&game->obstacles, &game->player)) {
+    ObstacleType hitType = obstacle_checkCollision(&game->obstacles, &game->player);
+    if (hitType != OBSTACLE_NONE) {
+        // Play appropriate sound effect based on obstacle type
+        if (hitType == OBSTACLE_ROCK) {
+            audio_playSfxRock();
+        } else {
+            // Tree or Snowman
+            audio_playSfxTreeSnowman();
+        }
         game_setState(game, STATE_GAME_OVER);
     }
 }
@@ -69,9 +77,11 @@ void game_setState(Game* game, GameState newState) {
     game->state = newState;
     
     // Special handling for certain transitions
-    if (newState == STATE_GAME_OVER) {
+    if (newState == STATE_PLAYING) {
+        audio_playMusic();  // Start background music
+    } else if (newState == STATE_GAME_OVER) {
         timers_stopSpawnTimer();  // Stop spawning obstacles
-        // audio_playSfxCrash();  // Disabled until audio files added
+        audio_stopMusic();        // Stop background music
 
         if (game->score > game->highScore) {
             game->highScore = game->score;

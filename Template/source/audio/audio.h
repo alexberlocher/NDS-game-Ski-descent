@@ -18,6 +18,12 @@
 void audio_init(void);
 
 /**
+ * @brief Update audio system (call every frame)
+ * Required for MaxMod to process music events.
+ */
+void audio_update(void);
+
+/**
  * @brief Start playing background music
  */
 void audio_playMusic(void);
@@ -28,13 +34,13 @@ void audio_playMusic(void);
 void audio_stopMusic(void);
 
 /**
- * @brief Play crash sound effect
+ * @brief Play rock collision sound effect
  */
-void audio_playSfxCrash(void);
+void audio_playSfxRock(void);
 
 /**
- * @brief Play beep sound effect
+ * @brief Play tree/snowman collision sound effect
  */
-void audio_playSfxBeep(void);
+void audio_playSfxTreeSnowman(void);
 
 #endif // AUDIO_H

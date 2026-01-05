@@ -21,7 +21,7 @@ BUILD		:=	build
 SOURCES 	:= 	$(shell [ -d source ] && find source -type d) # source folder + all 
 DATA		:=  
 INCLUDES	:=	include source
-GRAPHICS	:=	data
+GRAPHICS	:=	data data/sprites
 AUDIO       :=  audio
 PRECOMPILED := precompiled
 
@@ -75,9 +75,9 @@ PNGFILES	:=	$(foreach dir,$(GRAPHICS),$(notdir $(wildcard $(dir)/*.png)))
 PRECFILES	:=	$(foreach dir,$(PRECOMPILED),$(notdir $(wildcard $(dir)/*.o)))	
 
 # build audio file list, include full path (only actual audio files)
-export AUDIOFILES	:=	$(wildcard $(AUDIO)/music/*.mod) $(wildcard $(AUDIO)/music/*.xm) \
-						$(wildcard $(AUDIO)/music/*.s3m) $(wildcard $(AUDIO)/music/*.it) \
-						$(wildcard $(AUDIO)/sfx/*.wav)
+export AUDIOFILES	:=	$(wildcard $(CURDIR)/$(AUDIO)/music/*.mod) $(wildcard $(CURDIR)/$(AUDIO)/music/*.xm) \
+						$(wildcard $(CURDIR)/$(AUDIO)/music/*.s3m) $(wildcard $(CURDIR)/$(AUDIO)/music/*.it) \
+						$(wildcard $(CURDIR)/$(AUDIO)/sfx/*.wav)
 
 # Only include soundbank.bin if there are audio files
 ifneq ($(strip $(AUDIOFILES)),)
@@ -133,7 +133,10 @@ DEPENDS	:=	$(OFILES:.o=.d) precompiled
 #---------------------------------------------------------------------------------
 # main targets
 #---------------------------------------------------------------------------------
+# Use default ARM7 binary from libnds (includes MaxMod support)
 $(OUTPUT).nds	: 	$(OUTPUT).arm9
+	ndstool -c $@ -9 $(OUTPUT).arm9 -7 $(LIBNDS)/default.elf
+
 $(OUTPUT).arm9	:	$(OUTPUT).elf
 $(OUTPUT).elf	:	$(OFILES)
  

@@ -1,0 +1,9 @@
+# Snowman obstacle sprite configuration
+# 16x16 sprite, 16 colors (4bpp)
+
+-gt             # Tile graphics (not bitmap)
+-gB4            # 4-bit (16 color) graphics
+-Mw 2 -Mh 2     # 16x16 metatile (2x2 tiles of 8x8)
+-m!             # No map (sprite mode)
+-p              # Include palette
+-gT FF00FF      # Magenta is transparent

@@ -1,6 +1,9 @@
-# Skier sprite configuration
-# 32x32 sprite, 256 colors
+# Skier (player) sprite configuration
+# 16x16 sprite, 16 colors (4bpp)
 
--gB8          # 8-bit (256 color) graphics
--Mh           # Horizontal metatile (for animation frames)
--m!           # No map (sprite mode)
+-gt             # Tile graphics (not bitmap)
+-gB4            # 4-bit (16 color) graphics
+-Mw 2 -Mh 2     # 16x16 metatile (2x2 tiles of 8x8)
+-m!             # No map (sprite mode)
+-p              # Include palette
+-gT FF00FF      # Magenta is transparent

@@ -26,9 +26,10 @@ typedef struct Player Player;
  * @brief Types of obstacles
  */
 typedef enum {
-    OBSTACLE_NONE,   // Empty slot
-    OBSTACLE_TREE,   // Tree obstacle
-    OBSTACLE_ROCK    // Rock obstacle
+    OBSTACLE_NONE,     // Empty slot
+    OBSTACLE_TREE,     // Tree obstacle
+    OBSTACLE_ROCK,     // Rock obstacle
+    OBSTACLE_SNOWMAN   // Snowman obstacle
 } ObstacleType;
 
 /**
@@ -72,9 +73,9 @@ void obstacle_updateAll(ObstacleManager* manager);
  * @brief Check collision between player and any obstacle
  * @param manager Pointer to ObstacleManager
  * @param player Pointer to Player
- * @return true if collision detected
+ * @return ObstacleType of collided obstacle (OBSTACLE_NONE if no collision)
  */
-bool obstacle_checkCollision(ObstacleManager* manager, Player* player);
+ObstacleType obstacle_checkCollision(ObstacleManager* manager, Player* player);
 
 /**
  * @brief Clear all obstacles (for game reset)
