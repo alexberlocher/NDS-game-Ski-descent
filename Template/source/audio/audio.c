@@ -35,8 +35,8 @@ void audio_update(void) {
 void audio_playMusic(void) {
     // Start background music (looping)
     mmStart(MOD_BGM, MM_PLAY_LOOP);
-    // Set volume (range 0...1024)
-    mmSetModuleVolume(512);
+    // Set volume (range 0...1024) - lowered to make SFX more audible
+    mmSetModuleVolume(400);
 }
 
 void audio_stopMusic(void) {
@@ -52,15 +52,29 @@ void audio_pauseMusic(void) {
 
 void audio_resumeMusic(void) {
     // Resume music by restoring volume
-    mmSetModuleVolume(512);
+    mmSetModuleVolume(400);
 }
 
 void audio_playSfxRock(void) {
-    // Play rock collision sound
-    mmEffect(SFX_ROCK);
+    // Play rock collision sound with higher volume
+    mm_sound_effect sfx = {
+        { SFX_ROCK },      // id
+        (int)(1.0f * 1024), // rate (1.0 = normal speed)
+        0,                  // handle
+        255,                // volume (0-255, max)
+        128                 // panning (0=left, 128=center, 255=right)
+    };
+    mmEffectEx(&sfx);
 }
 
 void audio_playSfxTreeSnowman(void) {
-    // Play tree/snowman collision sound
-    mmEffect(SFX_TREE_SNOWMAN);
+    // Play tree/snowman collision sound with higher volume
+    mm_sound_effect sfx = {
+        { SFX_TREE_SNOWMAN }, // id
+        (int)(1.0f * 1024),   // rate (1.0 = normal speed)
+        0,                     // handle
+        255,                   // volume (0-255, max)
+        128                    // panning (0=left, 128=center, 255=right)
+    };
+    mmEffectEx(&sfx);
 }
