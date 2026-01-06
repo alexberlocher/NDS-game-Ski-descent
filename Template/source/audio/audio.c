@@ -16,22 +16,16 @@
 #include "soundbank_bin.h"
 
 void audio_init(void) {
-    // Ensure DS sound hardware is enabled (amp + mixer)
-    soundEnable();
-
     // Initialize MaxMod with the soundbank
+    // Note: Do NOT call soundEnable() - MaxMod handles this internally
     mmInitDefaultMem((mm_addr)soundbank_bin);
 
-    // Make sure global volumes are at full scale
-    mmSetModuleVolume(1024);
-    mmSetEffectsVolume(1024);
+    // Load the background music module FIRST
+    mmLoad(MOD_BGM);
 
     // Load sound effects into memory for faster playback
     mmLoadEffect(SFX_ROCK);
     mmLoadEffect(SFX_TREE_SNOWMAN);
-
-    // Load the background music module
-    mmLoad(MOD_BGM);
 }
 
 void audio_update(void) {
@@ -41,11 +35,24 @@ void audio_update(void) {
 void audio_playMusic(void) {
     // Start background music (looping)
     mmStart(MOD_BGM, MM_PLAY_LOOP);
+    // Set volume (range 0...1024)
+    mmSetModuleVolume(512);
 }
 
 void audio_stopMusic(void) {
-    // Stop background music
+    // Stop background music (module only, not effects)
+    // mmStop() stops the module, effects continue playing
     mmStop();
+}
+
+void audio_pauseMusic(void) {
+    // Pause music by setting volume to 0 (keeps position)
+    mmSetModuleVolume(0);
+}
+
+void audio_resumeMusic(void) {
+    // Resume music by restoring volume
+    mmSetModuleVolume(512);
 }
 
 void audio_playSfxRock(void) {

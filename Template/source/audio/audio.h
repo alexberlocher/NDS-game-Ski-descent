@@ -34,6 +34,16 @@ void audio_playMusic(void);
 void audio_stopMusic(void);
 
 /**
+ * @brief Pause background music (keeps position)
+ */
+void audio_pauseMusic(void);
+
+/**
+ * @brief Resume background music
+ */
+void audio_resumeMusic(void);
+
+/**
  * @brief Play rock collision sound effect
  */
 void audio_playSfxRock(void);

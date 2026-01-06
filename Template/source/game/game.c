@@ -71,21 +71,28 @@ void game_update(Game* game) {
  * @brief Change the game state
  */
 void game_setState(Game* game, GameState newState) {
-    // Store old state for potential transition logic
-    // GameState oldState = game->state;  // Uncomment when needed
-    
+    GameState oldState = game->state;
     game->state = newState;
-    
-    // Special handling for certain transitions
+
+    // Handle state transitions
     if (newState == STATE_PLAYING) {
-        audio_playMusic();  // Start background music
+        if (oldState == STATE_MENU || oldState == STATE_GAME_OVER) {
+            // Starting fresh - play music from beginning
+            audio_playMusic();
+        } else if (oldState == STATE_PAUSED) {
+            // Resuming - restore volume
+            audio_resumeMusic();
+        }
+    } else if (newState == STATE_PAUSED) {
+        // Pause music (mute but keep playing)
+        audio_pauseMusic();
     } else if (newState == STATE_GAME_OVER) {
-        timers_stopSpawnTimer();  // Stop spawning obstacles
-        audio_stopMusic();        // Stop background music
+        timers_stopSpawnTimer();
+        // Don't stop music immediately - let SFX play
+        // Music will be restarted on next game
 
         if (game->score > game->highScore) {
             game->highScore = game->score;
-            // storage_saveHighScore(game->score);  // Disabled - may hang emulator
         }
     }
 }
@@ -97,7 +104,6 @@ void game_reset(Game* game) {
     game->score = 0;
     game->distance = 0;
     game->scrollSpeed = DEFAULT_SCROLL_SPEED;
-    game->state = STATE_PLAYING;
 
     // Reset player position
     player_reset(&game->player);
@@ -107,4 +113,7 @@ void game_reset(Game* game) {
 
     // Reset graphics draw state (clear previous positions)
     graphics_main_resetDrawState();
+
+    // Use game_setState to properly start music
+    game_setState(game, STATE_PLAYING);
 }

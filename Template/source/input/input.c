@@ -90,53 +90,32 @@ void input_update(Game* game) {
     // Only process NEW touch (not held from last frame)
     if (isTouching && !wasTouching) {
         // Handle based on game state
+        // For simplicity: touch anywhere on screen for main action
         switch (game->state) {
             case STATE_MENU:
-                // Touch START zone to start game
-                if (input_touchInZone(&touch, &zone_start)) {
-                    game_setState(game, STATE_PLAYING);
-                    timers_startSpawnTimer(game);
-                    graphics_sub_drawMenu(game->state);
-                }
+                // Touch anywhere to start game
+                game_setState(game, STATE_PLAYING);
+                timers_startSpawnTimer(game);
+                graphics_sub_drawMenu(game->state);
                 break;
 
             case STATE_PLAYING:
-                // PAUSE zone
-                if (input_touchInZone(&touch, &zone_pause)) {
-                    game_setState(game, STATE_PAUSED);
-                    graphics_sub_drawMenu(game->state);
-                }
-                // SPEED UP zone
-                else if (input_touchInZone(&touch, &zone_speedUp)) {
-                    if (game->scrollSpeed < 5) {
-                        game->scrollSpeed++;
-                        graphics_sub_updateSpeed(game->scrollSpeed);
-                    }
-                }
-                // SPEED DOWN zone
-                else if (input_touchInZone(&touch, &zone_speedDown)) {
-                    if (game->scrollSpeed > 1) {
-                        game->scrollSpeed--;
-                        graphics_sub_updateSpeed(game->scrollSpeed);
-                    }
-                }
+                // Touch anywhere to pause
+                game_setState(game, STATE_PAUSED);
+                graphics_sub_drawMenu(game->state);
                 break;
 
             case STATE_PAUSED:
-                // Touch START zone to resume
-                if (input_touchInZone(&touch, &zone_start)) {
-                    game_setState(game, STATE_PLAYING);
-                    graphics_sub_drawMenu(game->state);
-                }
+                // Touch anywhere to resume
+                game_setState(game, STATE_PLAYING);
+                graphics_sub_drawMenu(game->state);
                 break;
 
             case STATE_GAME_OVER:
-                // Touch START zone to restart
-                if (input_touchInZone(&touch, &zone_start)) {
-                    game_reset(game);
-                    timers_startSpawnTimer(game);
-                    graphics_sub_drawMenu(game->state);
-                }
+                // Touch anywhere to restart
+                game_reset(game);
+                timers_startSpawnTimer(game);
+                graphics_sub_drawMenu(game->state);
                 break;
         }
     }

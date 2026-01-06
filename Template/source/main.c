@@ -30,14 +30,9 @@ int main(void) {
     // =====================
     // INITIALIZATION
     // =====================
-    
-    // Initialize IRQ system FIRST - required for touchscreen and audio!
-    irqInit();
-    irqEnable(IRQ_VBLANK | IRQ_TIMER0 | IRQ_TIMER1);
-    
-    // Power on all required hardware (2D engines, etc.)
-    powerOn(POWER_ALL);
-    
+    // Note: libnds default ARM7 already initializes IRQ and FIFO
+    // Do NOT call irqInit() or fifoInit() manually - it breaks MaxMod!
+
     // Set main screen to top, sub screen to bottom
     lcdMainOnTop();
 
