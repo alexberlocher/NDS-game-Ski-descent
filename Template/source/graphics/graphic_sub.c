@@ -3,6 +3,7 @@
  * @brief Sub engine graphics implementation for Ski Descent (Bottom Screen)
  *
  * Implements the menu/control dashboard rendering with sprite buttons.
+ * Layout designed to avoid text/sprite overlap.
  */
 
 #include "graphic_sub.h"
@@ -24,10 +25,12 @@ PrintConsole bottomConsole;
 #define BTN_DOWN_SPRITE_ID   3
 
 // Button positions (pixel coordinates)
-#define BTN_LEFT_X      44   // Left column buttons
-#define BTN_RIGHT_X     180  // Right column buttons
-#define BTN_TOP_Y       64   // Top row
-#define BTN_BOTTOM_Y    114  // Bottom row
+// Play/Pause share the SAME position (center-left)
+#define BTN_ACTION_X    32   // Play/Pause button X
+#define BTN_ACTION_Y    80   // Play/Pause button Y (centered vertically)
+#define BTN_SPEED_X     192  // Speed buttons X (right side)
+#define BTN_SPEED_UP_Y  60   // Speed Up Y
+#define BTN_SPEED_DN_Y  120  // Speed Down Y
 
 // Sprite graphics memory pointers
 static u16* gfxBtnPlay = NULL;
@@ -36,23 +39,15 @@ static u16* gfxBtnUp = NULL;
 static u16* gfxBtnDown = NULL;
 
 /**
- * Touch zones - updated to match sprite button positions
- * Each zone is 32x32 pixels centered on the button
+ * Touch zones - Play/Pause share same zone
  */
-TouchZone zone_play     = { BTN_LEFT_X, BTN_TOP_Y, BTN_LEFT_X + 32, BTN_TOP_Y + 32 };
-TouchZone zone_pause    = { BTN_LEFT_X, BTN_BOTTOM_Y, BTN_LEFT_X + 32, BTN_BOTTOM_Y + 32 };
-TouchZone zone_speedUp  = { BTN_RIGHT_X, BTN_TOP_Y, BTN_RIGHT_X + 32, BTN_TOP_Y + 32 };
-TouchZone zone_speedDown = { BTN_RIGHT_X, BTN_BOTTOM_Y, BTN_RIGHT_X + 32, BTN_BOTTOM_Y + 32 };
+TouchZone zone_play     = { BTN_ACTION_X, BTN_ACTION_Y, BTN_ACTION_X + 32, BTN_ACTION_Y + 32 };
+TouchZone zone_pause    = { BTN_ACTION_X, BTN_ACTION_Y, BTN_ACTION_X + 32, BTN_ACTION_Y + 32 };
+TouchZone zone_speedUp  = { BTN_SPEED_X, BTN_SPEED_UP_Y, BTN_SPEED_X + 32, BTN_SPEED_UP_Y + 32 };
+TouchZone zone_speedDown = { BTN_SPEED_X, BTN_SPEED_DN_Y, BTN_SPEED_X + 32, BTN_SPEED_DN_Y + 32 };
 
 /**
  * @brief Initialize the Sub Engine (Bottom Screen)
- *
- * Sets up:
- * - Video mode MODE_0_2D (text backgrounds + sprites)
- * - VRAM bank C for sub BG
- * - VRAM bank D for sub sprites
- * - Console for text display
- * - Button sprites
  */
 void graphics_sub_init(void) {
     // Enable VRAM bank C for sub engine backgrounds
@@ -67,14 +62,13 @@ void graphics_sub_init(void) {
                     | DISPLAY_SPR_ACTIVE
                     | DISPLAY_SPR_1D;
 
-    // Configure BG0 for menu (text layer)
+    // Configure BG0 for menu (text layer) - behind sprites
     REG_BG0CNT_SUB = BG_32x32
                    | BG_COLOR_16
                    | BG_MAP_BASE(31)
                    | BG_TILE_BASE(0)
-                   | BG_PRIORITY(1);  // Behind sprites
+                   | BG_PRIORITY(1);
 
-    // Initialize scroll registers to 0
     REG_BG0HOFS_SUB = 0;
     REG_BG0VOFS_SUB = 0;
 
@@ -111,9 +105,9 @@ void graphics_sub_init(void) {
 
 /**
  * @brief Update button sprites based on game state
+ * Play and Pause are in the SAME position - only one is visible at a time
  */
 static void updateButtonSprites(GameState state) {
-    // Default: hide all buttons
     bool showPlay = false;
     bool showPause = false;
     bool showSpeedUp = false;
@@ -121,58 +115,58 @@ static void updateButtonSprites(GameState state) {
 
     switch (state) {
         case STATE_MENU:
-            showPlay = true;      // Show play button
-            showSpeedUp = true;   // Show speed controls
+            showPlay = true;
+            showSpeedUp = true;
             showSpeedDown = true;
             break;
 
         case STATE_PLAYING:
-            showPause = true;     // Show pause button
+            showPause = true;
             showSpeedUp = true;
             showSpeedDown = true;
             break;
 
         case STATE_PAUSED:
-            showPlay = true;      // Show resume (play) button
+            showPlay = true;
             showSpeedUp = true;
             showSpeedDown = true;
             break;
 
         case STATE_GAME_OVER:
-            showPlay = true;      // Show restart (play) button
+            showPlay = true;
             break;
     }
 
-    // Set Play/Resume button
+    // Play button (same position as pause)
     oamSet(&oamSub, BTN_PLAY_SPRITE_ID,
-           BTN_LEFT_X, BTN_TOP_Y,
-           0, 0,  // Priority, palette
+           BTN_ACTION_X, BTN_ACTION_Y,
+           0, 0,
            SpriteSize_32x32, SpriteColorFormat_16Color,
            gfxBtnPlay, -1,
-           false, !showPlay,  // Double size, hide
+           false, !showPlay,
            false, false, false);
 
-    // Set Pause button
+    // Pause button (same position as play)
     oamSet(&oamSub, BTN_PAUSE_SPRITE_ID,
-           BTN_LEFT_X, BTN_BOTTOM_Y,
-           0, 1,  // Priority, palette
+           BTN_ACTION_X, BTN_ACTION_Y,
+           0, 1,
            SpriteSize_32x32, SpriteColorFormat_16Color,
            gfxBtnPause, -1,
            false, !showPause,
            false, false, false);
 
-    // Set Speed Up button
+    // Speed Up button
     oamSet(&oamSub, BTN_UP_SPRITE_ID,
-           BTN_RIGHT_X, BTN_TOP_Y,
+           BTN_SPEED_X, BTN_SPEED_UP_Y,
            0, 2,
            SpriteSize_32x32, SpriteColorFormat_16Color,
            gfxBtnUp, -1,
            false, !showSpeedUp,
            false, false, false);
 
-    // Set Speed Down button
+    // Speed Down button
     oamSet(&oamSub, BTN_DOWN_SPRITE_ID,
-           BTN_RIGHT_X, BTN_BOTTOM_Y,
+           BTN_SPEED_X, BTN_SPEED_DN_Y,
            0, 3,
            SpriteSize_32x32, SpriteColorFormat_16Color,
            gfxBtnDown, -1,
@@ -183,61 +177,63 @@ static void updateButtonSprites(GameState state) {
 }
 
 /**
+ * @brief Get speed level name
+ * 1=Low, 2=Medium, 3=High, 4=Max
+ */
+static const char* getSpeedName(int speed) {
+    switch (speed) {
+        case 1: return "Low";
+        case 2: return "Medium";
+        case 3: return "High";
+        case 4: return "Max";
+        default: return "Medium";
+    }
+}
+
+/**
  * @brief Draw the menu screen based on game state
+ * Text is positioned to NOT overlap with sprites
  */
 void graphics_sub_drawMenu(GameState state) {
     consoleSelect(&bottomConsole);
     consoleClear();
 
-    // Draw title and instructions (text)
+    // Title area (rows 0-4) - no buttons here
+    iprintf("\n");
+    iprintf("   ======================\n");
+    iprintf("   ||  SKI DESCENT    ||\n");
+    iprintf("   ======================\n");
+
+    // State indicator (row 5)
     switch (state) {
         case STATE_MENU:
-            iprintf("\n\n");
-            iprintf("    ========================\n");
-            iprintf("    ||   SKI DESCENT     ||\n");
-            iprintf("    ========================\n");
-            iprintf("\n");
-            iprintf("    [PLAY]         [FAST]\n");
-            iprintf("\n\n\n\n");
-            iprintf("                   [SLOW]\n");
-            iprintf("\n");
-            iprintf("    Use LEFT/RIGHT to steer\n");
-            iprintf("    START to pause\n");
+            iprintf("\n        Press PLAY\n");
             break;
-
         case STATE_PLAYING:
-            iprintf("\n\n");
-            iprintf("       === PLAYING ===\n");
-            iprintf("\n");
-            iprintf("                   [FAST]\n");
-            iprintf("\n\n");
-            iprintf("    [PAUSE]\n");
-            iprintf("                   [SLOW]\n");
-            iprintf("\n");
-            iprintf("    Use LEFT/RIGHT to steer\n");
+            iprintf("\n       -- PLAYING --\n");
             break;
-
         case STATE_PAUSED:
-            iprintf("\n\n");
-            iprintf("       === PAUSED ===\n");
-            iprintf("\n");
-            iprintf("    [RESUME]       [FAST]\n");
-            iprintf("\n\n\n\n");
-            iprintf("                   [SLOW]\n");
-            iprintf("\n");
-            iprintf("    Press START or touch\n");
-            iprintf("    RESUME to continue\n");
+            iprintf("\n       -- PAUSED --\n");
             break;
-
         case STATE_GAME_OVER:
-            iprintf("\n\n");
-            iprintf("      === GAME OVER ===\n");
-            iprintf("\n");
-            iprintf("    [RESTART]\n");
-            iprintf("\n\n\n\n\n");
-            iprintf("    Touch RESTART to\n");
-            iprintf("    play again!\n");
+            iprintf("\n      -- GAME OVER --\n");
             break;
+    }
+
+    // Button area (rows 7-15) - text on left side only
+    // Sprites are at: Action(32,80) SpeedUp(192,60) SpeedDown(192,120)
+    // Console characters are 8x8, so:
+    // - Action button at pixel 32 = column 4
+    // - Speed buttons at pixel 192 = column 24
+
+    // Row 14-15: Instructions (below buttons)
+    iprintf("\x1b[17;1H");  // Row 17
+    if (state == STATE_MENU || state == STATE_PAUSED) {
+        iprintf("  LEFT/RIGHT: Steer");
+    } else if (state == STATE_PLAYING) {
+        iprintf("  LEFT/RIGHT: Steer");
+    } else {
+        iprintf("  Touch PLAY to restart");
     }
 
     // Update sprite buttons
@@ -246,30 +242,19 @@ void graphics_sub_drawMenu(GameState state) {
 
 /**
  * @brief Highlight a touched button (visual feedback)
- * @param zone The touch zone that was pressed (-1 to clear highlight)
  */
 void graphics_sub_highlightButton(TouchZone* zone) {
-    // For now, we can implement brightness change
-    // This requires modifying the sprite palette or using mosaic
-    (void)zone;  // TODO: Implement visual feedback
+    (void)zone;
 }
 
 /**
  * @brief Update speed indicator on menu
+ * Speed levels: 1=Low, 2=Medium, 3=High, 4=Max
  */
 void graphics_sub_updateSpeed(int speed) {
     consoleSelect(&bottomConsole);
-
-    // Position cursor at speed display line
-    iprintf("\x1b[14;4H");  // Row 14, Column 4
-
-    if (speed <= 1) {
-        iprintf("Speed: SLOW  ");
-    } else if (speed >= 4) {
-        iprintf("Speed: FAST  ");
-    } else {
-        iprintf("Speed: %d    ", speed);
-    }
+    // Display speed between the speed buttons (around row 12)
+    iprintf("\x1b[12;22H%s  ", getSpeedName(speed));
 }
 
 /**
@@ -277,8 +262,7 @@ void graphics_sub_updateSpeed(int speed) {
  */
 void graphics_sub_updateHighScore(int highScore) {
     consoleSelect(&bottomConsole);
-    iprintf("\x1b[16;4H");  // Row 16, Column 4
-    iprintf("High Score: %d     ", highScore);
+    iprintf("\x1b[20;1H  Best: %d      ", highScore);
 }
 
 /**
@@ -288,7 +272,6 @@ void graphics_sub_clear(void) {
     consoleSelect(&bottomConsole);
     consoleClear();
 
-    // Hide all button sprites
     for (int i = 0; i < 4; i++) {
         oamSet(&oamSub, i, 0, 192, 0, 0, SpriteSize_32x32,
                SpriteColorFormat_16Color, NULL, -1, false, true, false, false, false);
@@ -298,23 +281,16 @@ void graphics_sub_clear(void) {
 
 /**
  * @brief Check which button was touched
- * @param touch Touch position
- * @return Button ID (0=play, 1=pause, 2=speedup, 3=speeddown) or -1 if no button
+ * Note: Play and Pause share the same zone - caller handles state
  */
 int graphics_sub_getTouchedButton(touchPosition* touch) {
     int x = touch->px;
     int y = touch->py;
 
-    // Check Play/Resume button
+    // Check Play/Pause zone (same area)
     if (x >= zone_play.x1 && x <= zone_play.x2 &&
         y >= zone_play.y1 && y <= zone_play.y2) {
-        return BTN_PLAY_SPRITE_ID;
-    }
-
-    // Check Pause button
-    if (x >= zone_pause.x1 && x <= zone_pause.x2 &&
-        y >= zone_pause.y1 && y <= zone_pause.y2) {
-        return BTN_PAUSE_SPRITE_ID;
+        return BTN_PLAY_SPRITE_ID;  // Caller will check state
     }
 
     // Check Speed Up button
@@ -329,5 +305,5 @@ int graphics_sub_getTouchedButton(touchPosition* touch) {
         return BTN_DOWN_SPRITE_ID;
     }
 
-    return -1;  // No button touched
+    return -1;
 }

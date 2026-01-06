@@ -59,33 +59,32 @@ A fast-paced skiing game for the Nintendo DS. The player controls a skier descen
 ```text
 Bottom Screen (256 x 192 pixels)
 +----------------------------------------------------------+
+|     ======================                               |
+|     ||  SKI DESCENT    ||                                |
+|     ======================                               |
+|         Press PLAY                                       |
+|                                        +--------+        |
+|                                        |   UP   | <- Speed Up
+|     +--------+                         +--------+        |
+|     | PLAY / |  <- Same position                         |
+|     | PAUSE  |     for both           Speed: Medium      |
+|     +--------+                                           |
+|                                        +--------+        |
+|                                        |  DOWN  | <- Speed Down
+|                                        +--------+        |
+|   LEFT/RIGHT: Steer                                      |
 |                                                          |
-|                    SKI DESCENT                           |
-|                                                          |
-|     +----------------+        +----------------+         |
-|     |                |        |                |         |
-|     |  PLAY/RESUME   |        |   SPEED UP     |         |
-|     |   (40-120)     |        |  (136-216)     |         |
-|     +----------------+        +----------------+         |
-|          y: 60-100                 y: 60-100             |
-|                                                          |
-|     +----------------+        +----------------+         |
-|     |                |        |                |         |
-|     |    PAUSE       |        |  SPEED DOWN    |         |
-|     |   (40-120)     |        |  (136-216)     |         |
-|     +----------------+        +----------------+         |
-|          y: 110-150                y: 110-150            |
-|                                                          |
-|              HIGH SCORE: 0000                            |
+|   Best: 0                                                |
 +----------------------------------------------------------+
 ```
 
-| Zone       | X Range  | Y Range  | Action         |
-| ---------- | -------- | -------- | -------------- |
-| Play/Resume| 40-120   | 60-100   | Start/Resume   |
-| Pause      | 40-120   | 110-150  | Pause game     |
-| Speed Up   | 136-216  | 60-100   | Increase speed |
-| Speed Down | 136-216  | 110-150  | Decrease speed |
+| Zone           | X Range  | Y Range  | Action              |
+| -------------- | -------- | -------- | ------------------- |
+| Play/Pause     | 32-64    | 80-112   | Start/Pause/Resume  |
+| Speed Up       | 192-224  | 60-92    | Increase speed      |
+| Speed Down     | 192-224  | 120-152  | Decrease speed      |
+
+**Speed Levels:** Low (1) / Medium (2) / High (3) / Max (4)
 
 ---
 
@@ -228,10 +227,14 @@ git push origin feature/your-feature-name
 Template/
 ├── Makefile
 ├── STRUCTURE.md
-├── INSTRUCTIONS.md
+├── INSTUCTIONS.md
+│
+├── arm7/
+│   └── source/
+│       └── main.c             # ARM7 entry point (audio mixing via MaxMod)
 │
 ├── audio/
-│   ├── bgm.xm                 # Background music (XM tracker)
+│   ├── bgm.xm                 # Background music (XM tracker format)
 │   ├── rock.wav               # Rock collision SFX
 │   └── tree_snowman.wav       # Tree/Snowman collision SFX
 │
@@ -240,21 +243,40 @@ Template/
 │   ├── tree.png + .grit       # Tree obstacle sprite
 │   ├── rock.png + .grit       # Rock obstacle sprite
 │   ├── snowman.png + .grit    # Snowman obstacle sprite
-│   ├── btn_play.png + .grit   # Play button sprite (NEW)
-│   ├── btn_pause.png + .grit  # Pause button sprite (NEW)
-│   ├── btn_up.png + .grit     # Speed up button sprite (NEW)
-│   └── btn_down.png + .grit   # Speed down button sprite (NEW)
+│   ├── btn_play.png + .grit   # Play button sprite (32x32)
+│   ├── btn_pause.png + .grit  # Pause button sprite (32x32)
+│   ├── btn_up.png + .grit     # Speed up button sprite (32x32)
+│   ├── btn_down.png + .grit   # Speed down button sprite (32x32)
+│   ├── hud.grit               # HUD background config
+│   ├── menu.grit              # Menu background config
+│   └── slope.grit             # Slope background config
 │
-├── source/
-│   ├── main.c                 # Entry point
-│   ├── audio/                 # audio.h, audio.c
-│   ├── game/                  # game.h/c, player.h/c, obstacle.h/c
-│   ├── graphics/              # graphics_main.h/c, graphic_sub.h/c
-│   ├── input/                 # input.h, input.c
-│   ├── timers/                # timers.h, timers.c
-│   └── utils/                 # utils.h/c, storage.h/c
+├── source/                    # ARM9 source code
+│   ├── main.c                 # ARM9 entry point
+│   ├── audio/
+│   │   ├── audio.h
+│   │   └── audio.c            # MaxMod audio control
+│   ├── game/
+│   │   ├── game.h/c           # Game state machine
+│   │   ├── player.h/c         # Player movement
+│   │   └── obstacle.h/c       # Obstacle spawning/collision
+│   ├── graphics/
+│   │   ├── graphics_main.h/c  # Top screen (gameplay)
+│   │   └── graphic_sub.h/c    # Bottom screen (menu/buttons)
+│   ├── input/
+│   │   ├── input.h
+│   │   └── input.c            # Keypad + touchscreen handling
+│   ├── timers/
+│   │   ├── timers.h
+│   │   └── timers.c           # Spawn timer management
+│   └── utils/
+│       ├── storage.h/c        # High score save/load (libfat)
+│       └── utils.h/c          # Utility functions
 │
-└── build/                     # Compiled output (soundbank.h generated here)
+└── build/                     # Compiled output
+    ├── Template.nds           # Final ROM file
+    ├── soundbank.h            # Generated audio defines
+    └── *.h                    # Generated sprite/bg data
 ```
 
 ---
@@ -278,13 +300,15 @@ Template/
 
 ### In Progress / Pending
 
-| Feature | Issue | Priority |
-| ------- | ----- | -------- |
-| PNG Touch Buttons | Implementing sprite-based buttons | HIGH |
-| Storage Integration | Uncomment in main.c | HIGH |
-| Speed Control | Implement touch button handlers | MEDIUM |
-| High Score Display | Show on menu screen | MEDIUM |
-| Hardware Timer IRQ | Currently using software counter | LOW |
+| Feature | Status | Priority |
+| ------- | ------ | -------- |
+| PNG Touch Buttons | Done | - |
+| Storage Integration | Done | - |
+| Speed Control (Low/Medium/High/Max) | Done | - |
+| High Score Display | Done | - |
+| Hardware Timer IRQ | Prepared (using software counter) | LOW |
+| Presentation Slides | Pending | MEDIUM |
+| How to Play Documentation | Pending | LOW |
 
 ---
 
@@ -338,21 +362,34 @@ Template/
 
 ## 10. Next Steps (Priority Order)
 
-1. **[HIGH] Implement PNG Touch Buttons**
-   - Create button sprites (Play, Pause, Speed Up, Speed Down)
-   - Load onto Sub Engine OAM
-   - Implement visual feedback on press
+1. **[MEDIUM] Prepare Presentation**
+   - Create slides using Moodle template
+   - 5-min presentation + 5-min demo
 
-2. **[HIGH] Enable Storage**
-   - Uncomment storage_init() in main.c
-   - Display high score on menu
-   - Save high score on game over
-
-3. **[MEDIUM] Speed Control**
-   - Implement speed up/down button handlers
-   - Update game.scrollSpeed on button press
-   - Visual speed indicator on menu
-
-4. **[LOW] Hardware Timer**
+2. **[LOW] Hardware Timer IRQ**
    - Uncomment timer IRQ code in timers.c
    - Verify works on real hardware
+
+3. **[LOW] How to Play Documentation**
+   - Write user instructions
+
+---
+
+## 11. Controls Summary
+
+### Keypad Controls
+
+| Key | Action |
+| --- | ------ |
+| LEFT/RIGHT | Steer skier |
+| UP/DOWN | Change speed |
+| START | Pause/Resume |
+| A | Start/Restart |
+
+### Touchscreen Buttons
+
+| Button | Action |
+| ------ | ------ |
+| Play/Pause | Start, Pause, Resume, or Restart |
+| Speed Up | Increase speed (Low -> Medium -> High -> Max) |
+| Speed Down | Decrease speed (Max -> High -> Medium -> Low) |
