@@ -38,9 +38,10 @@ void graphics_main_scroll(int scrollY);
  * @brief Update the HUD display
  * @param score Current player score
  * @param distance Distance traveled
- * Updates the score/distance display on the HUD layer.
+ * @param highScore Best score achieved
+ * Updates the score/distance/highScore display on the HUD layer.
  */
-void graphics_main_updateHUD(int score, int distance);
+void graphics_main_updateHUD(int score, int distance, int highScore);
 
 /**
  * @brief Clear the main screen (for transitions)

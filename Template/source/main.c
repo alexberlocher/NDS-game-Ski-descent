@@ -94,7 +94,7 @@ int main(void) {
         // 6. Update graphics
         if (game.state == STATE_PLAYING) {
             graphics_main_scroll(game.distance);
-            graphics_main_updateHUD(game.score, game.distance);
+            graphics_main_updateHUD(game.score, game.distance, game.highScore);
             graphics_main_drawGame(&game.player, &game.obstacles);
         }
 

@@ -128,14 +128,17 @@ void graphics_main_scroll(int scrollY) {
 /** HUD display update
  * Uses console text for now - can be upgraded to proper tile graphics.
  */
-void graphics_main_updateHUD(int score, int distance) {
+void graphics_main_updateHUD(int score, int distance, int highScore) {
     consoleSelect(&topConsole);
-    
+
     // Update score display (row 2)
     iprintf("\x1b[2;0H Score: %d     ", score);
-    
+
     // Update distance display (row 3) - convert pixels to meters
     iprintf("\x1b[3;0H Distance: %dm     ", distance / 100);
+
+    // Update high score display (row 4)
+    iprintf("\x1b[4;0H Best: %d     ", highScore);
 }
 
 // Clear the main screen
