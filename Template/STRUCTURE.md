@@ -184,7 +184,7 @@ git push origin feature/your-feature-name
 
 ---
 
-### Week 4: Polish & Documentation (Dec 29 - Jan 4) IN PROGRESS
+### Week 4: Polish & Documentation (Dec 29 - Jan 4) ✅ COMPLETED
 
 **Goal:** Complete game cycle + submission preparation
 
@@ -192,12 +192,13 @@ git push origin feature/your-feature-name
 
 | Task                                            | Status       |
 | ----------------------------------------------- | ------------ |
-| Complete game cycle: Start -> Play -> Game Over | Done         |
-| Bug check: Reset score, timers, position        | Done         |
-| Implement PNG touch buttons                     | In Progress  |
-| Enable storage integration                      | Pending      |
-| Add speed control functionality                 | Pending      |
-| Create "How to Play" documentation              | Pending      |
+| Complete game cycle: Start -> Play -> Game Over | ✅ Done      |
+| Bug check: Reset score, timers, position        | ✅ Done      |
+| Implement PNG touch buttons                     | ✅ Done      |
+| Enable storage integration                      | ✅ Done      |
+| Add speed control functionality                 | ✅ Done      |
+| Fix Audio System (FIFO issue resolved)          | ✅ Done      |
+| Create "How to Play" documentation              | ✅ Done      |
 | Prepare presentation slides                     | Pending      |
 
 ---
@@ -302,13 +303,13 @@ Template/
 
 | Feature | Status | Priority |
 | ------- | ------ | -------- |
-| PNG Touch Buttons | Done | - |
-| Storage Integration | Done | - |
-| Speed Control (Low/Medium/High/Max) | Done | - |
-| High Score Display | Done | - |
-| Hardware Timer IRQ | Prepared (using software counter) | LOW |
-| Presentation Slides | Pending | MEDIUM |
-| How to Play Documentation | Pending | LOW |
+| PNG Touch Buttons | ✅ Done | - |
+| Storage Integration | ✅ Done | - |
+| Speed Control (Low/Medium/High/Max) | ✅ Done | - |
+| High Score Display | ✅ Done | - |
+| Audio System (MaxMod) | ✅ Done | - |
+| Presentation Slides | Pending | HIGH |
+| Code Review | Pending | HIGH |
 
 ---
 
@@ -362,16 +363,15 @@ Template/
 
 ## 10. Next Steps (Priority Order)
 
-1. **[MEDIUM] Prepare Presentation**
-   - Create slides using Moodle template
+1. **[HIGH] Prepare Presentation**
+   - Create slides
    - 5-min presentation + 5-min demo
+   - Practice explaining code
 
-2. **[LOW] Hardware Timer IRQ**
-   - Uncomment timer IRQ code in timers.c
-   - Verify works on real hardware
-
-3. **[LOW] How to Play Documentation**
-   - Write user instructions
+2. **[HIGH] Code Review**
+   - Member A explains Graphics code to Member B
+   - Member B explains Storage/Interrupts to Member A
+   - Critical for individual grading
 
 ---
 

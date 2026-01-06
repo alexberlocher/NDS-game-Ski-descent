@@ -254,7 +254,8 @@ void graphics_sub_highlightButton(TouchZone* zone) {
 void graphics_sub_updateSpeed(int speed) {
     consoleSelect(&bottomConsole);
     // Display speed between the speed buttons (around row 12)
-    iprintf("\x1b[12;22H%s  ", getSpeedName(speed));
+    // Clear with enough spaces to cover longest name (Medium = 6 chars)
+    iprintf("\x1b[12;22H%-6s", getSpeedName(speed));
 }
 
 /**
