@@ -1,0 +1,8 @@
+# btn_play.grit - Play button sprite for Sub Engine
+# 32x32 sprite, 4bpp (16 colors)
+
+-gB4                    # 4bpp (16 colors per palette)
+-gt                     # Tile format (8x8 tiles)
+-gTFF00FF               # Transparent color: Magenta (RGB 255,0,255)
+-m!                     # No map output (sprite doesn't need map)
+-p                      # Generate palette

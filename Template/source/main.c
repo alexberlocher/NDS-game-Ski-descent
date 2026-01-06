@@ -1,7 +1,7 @@
 /**
  * @file main.c
  * @brief Main entry point for Ski Descent
- * 
+ *
  * Initializes all systems and runs the main game loop.
  */
 
@@ -21,7 +21,7 @@
 static Game game;
 
 // Storage availability flag
-static bool storageAvailable = false;
+bool storageAvailable = false;
 
 /**
  * @brief Main entry point
@@ -43,11 +43,12 @@ int main(void) {
     // Initialize game state
     game_init(&game);
 
-    // Initialize FAT filesystem for high score storage (optional - may hang on some emulators)
-    // storageAvailable = storage_init();
-    // if (storageAvailable) {
-    //     game.highScore = storage_loadHighScore();
-    // }
+    // Initialize FAT filesystem for high score storage
+    // Note: May hang on some emulators - works on real hardware and melonDS
+    storageAvailable = storage_init();
+    if (storageAvailable) {
+        game.highScore = storage_loadHighScore();
+    }
 
     // Initialize audio system
     audio_init();
@@ -58,12 +59,17 @@ int main(void) {
     // Initialize timer system
     timers_init();
 
-    // Draw initial menu
+    // Draw initial menu with high score
     graphics_sub_drawMenu(game.state);
-    
+    if (storageAvailable) {
+        graphics_sub_updateHighScore(game.highScore);
+    }
+
     // =====================
     // MAIN GAME LOOP (Slide pattern: VBlank -> scanKeys -> process)
     // =====================
+    GameState previousState = game.state;
+
     while (1) {
         // 1. Wait for VBlank FIRST (sync with hardware)
         swiWaitForVBlank();
@@ -91,7 +97,20 @@ int main(void) {
             graphics_main_updateHUD(game.score, game.distance);
             graphics_main_drawGame(&game.player, &game.obstacles);
         }
+
+        // 7. Handle state transitions for high score saving
+        if (previousState != game.state) {
+            // Just entered GAME_OVER - save high score
+            if (game.state == STATE_GAME_OVER && storageAvailable) {
+                if (game.score > game.highScore) {
+                    game.highScore = game.score;
+                    storage_saveHighScore(game.highScore);
+                }
+                graphics_sub_updateHighScore(game.highScore);
+            }
+            previousState = game.state;
+        }
     }
-    
+
     return 0;
 }
